@@ -13,6 +13,21 @@
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
+  // Show the branded poster briefly on each cold launch of the installed PWA.
+  const launchScreen = document.getElementById("launchScreen");
+  const isInstalledApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (launchScreen && isInstalledApp) {
+    launchScreen.classList.add("is-visible");
+    window.addEventListener("load", () => {
+      window.setTimeout(() => {
+        launchScreen.classList.add("is-leaving");
+        window.setTimeout(() => launchScreen.remove(), 500);
+      }, 1350);
+    }, { once: true });
+  } else {
+    launchScreen?.remove();
+  }
+
   const strategyUrl = String(config.shadowStrategyUrl || "").trim();
   document.querySelectorAll("[data-strategy-link]").forEach(link => {
     if (strategyUrl && /^https:\/\//i.test(strategyUrl)) {
