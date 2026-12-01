@@ -1,4 +1,4 @@
-const CACHE_NAME = "shadow-web-v2";
+const CACHE_NAME = "shadow-web-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./site-config.js",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./shadow-web-launch.svg",
   "./icons/icon-192.svg",
   "./icons/icon-512.svg"
 ];
