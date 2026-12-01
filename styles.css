@@ -12,7 +12,7 @@
 .poster-brand i{color:#a78bfa;font-style:normal}
 .service-card .service-icon,.service-card .service-number,.service-card h3,.service-card p,.service-card>.text-link{margin-left:24px;margin-right:24px}
 .work-image{isolation:isolate}
-.work-photo{z-index:-1}
+.work-photo{z-index:0}
 .zebra-image .image-overlay{z-index:0}
 .zebra-scene{z-index:1;background:linear-gradient(90deg,rgba(7,9,14,.74),rgba(7,9,14,.15))}
 .bombo-art{background:linear-gradient(180deg,rgba(6,18,30,.12),rgba(6,18,30,.82))}
