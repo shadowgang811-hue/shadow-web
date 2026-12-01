@@ -2,91 +2,53 @@
 
 The commercial digital-services division of **Shadow**.
 
-Shadow Web helps businesses with:
-- Website design and development
-- Business profile management
-- Online monetization guidance and implementation
-- Promotional posters and visual design
-- Content advising and digital strategy
-- Other practical digital solutions
+## Services
+Website development, business profile management, online monetization support, poster and visual design, content advising, and practical digital solutions.
 
 ## Project structure
-
-- `index.html` — complete landing page and sections
-- `styles.css` — responsive design system, layouts and animations
-- `app.js` — navigation, enquiry flow, reveal animations and PWA install prompt
-- `site-config.js` — public business contact settings
-- `manifest.webmanifest` — installable web app metadata
-- `service-worker.js` — app-shell caching and offline fallback
-- `icon.svg`, `icons/` — brand and PWA icons
-
-## Configure business contact details
-
-Edit `site-config.js` before publishing:
-
-```js
-window.SHADOW_WEB_CONFIG = {
-  whatsappNumber: "2567XXXXXXXX",
-  contactEmail: "your-real-business-email@example.com",
-  phoneNumber: "+256..."
-};
-```
-
-Use the real business WhatsApp number in international format without plus signs, spaces or dashes. Do not put passwords, private tokens or API keys in this file.
-
-The project enquiry form currently prepares a WhatsApp message. Until a real number is configured, it copies the enquiry text and explains that direct sending is not yet configured. A static website cannot securely store or deliver submissions to a private inbox without a configured backend or form provider.
+- `index.html` — public website, dedicated service posters, portfolio and client-only Business Hub
+- `styles.css` — responsive visual system and animations
+- `app.js` — navigation, reveal effects, server-side project enquiry submission and PWA install prompt
+- `site-config.js` — public contact details and confirmed Shadow Strategy website URL
+- `manifest.webmanifest`, `service-worker.js`, `icon.svg`, `icons/` — installable PWA shell
+- `functions/api/inquiries.js` — Cloudflare Pages server-side enquiry intake
+- `migrations/0001_inquiries.sql` — D1 schema for the upcoming admin panel
 
 ## Business Hub policy
+The Shadow Business Hub is a **client showcase, not a public directory**. It may contain only businesses whose website or digital service Shadow Web has actually delivered, and only after owner approval. Shadow-owned products (Bombo Yaffe and Shadow Strategy) belong in Selected Work & Products, not the client Business Hub.
 
-The Shadow Business Hub is **not an open business directory**. It lists only businesses that Shadow has actually supported through website development or digital services, and only after the business owner has approved publication.
+At this release, Zebra Metal Workshop & Hardware is the only client business shown in the Hub. Add future clients after delivery and owner approval. Do not publish private contact details, testimonials, photos or logos without permission.
 
-Keep these records distinct as the platform grows:
-- Client businesses
-- Shadow-built projects and Shadow-owned products
-- Approved public Business Hub listings
+## Portfolio visuals
+Each service has its own editorial poster. Project cards use subject-specific visuals: metal fabrication for Zebra, community imagery for Bombo Yaffe, and a market chart for Shadow Strategy. Replace stock visuals with approved project photographs/screenshots as they become available.
 
-Do not publish client logos, photos, testimonials or contact details without permission.
+## Shadow Strategy website link
+Set `shadowStrategyUrl` in `site-config.js` to the real public HTTPS frontend URL once confirmed. The site intentionally does not link to GitHub or guess a Pages domain.
 
-## Portfolio accuracy
+## Project enquiries and upcoming admin panel
+The public form sends JSON to `POST /api/inquiries`. The Pages Function validates the submission and inserts it into D1. The next phase will add a protected admin panel to list, filter and update enquiries.
 
-The portfolio distinguishes:
-- Client work (for example, Zebra Metal Workshop & Hardware)
-- Shadow-owned products (for example, Bombo Yaffe and Shadow Strategy)
-
-Shadow Strategy is presented as a DEMO-stage analysis software project, not as a proven profitable trading service.
+### Cloudflare setup
+1. Create a Cloudflare D1 database, e.g. `shadow-web-db`.
+2. Apply `migrations/0001_inquiries.sql`.
+3. In Cloudflare Pages → Shadow Web project → Settings → Functions → D1 database bindings, bind the database as **DB**.
+4. Deploy. Until the D1 binding is active, the form returns an explicit error and never pretends the enquiry was received.
+5. Build the admin panel next with authentication and server-side authorization. A hidden URL is not access control.
 
 ## PWA / Add to Home Screen
+Serve over HTTPS. Android Chrome supports Install/Add to Home Screen; iPhone Safari uses Share → Add to Home Screen. The in-page install button appears when the browser provides `beforeinstallprompt`. The service worker caches the app shell for repeat visits.
 
-The site includes a web app manifest, icons and a service worker. It must be served over HTTPS (Cloudflare Pages provides HTTPS on its Pages domain) or localhost.
+## Cloudflare Pages deployment
+- Framework preset: None
+- Build command: empty
+- Build output directory: repository root
+- HTTPS enabled
 
-On supported browsers:
-- Android Chrome: open the site menu and choose **Install app** or **Add to Home screen**.
-- iPhone Safari: tap **Share**, then **Add to Home Screen**.
-- Desktop Chrome/Edge: use the install icon in the address bar or the site menu.
-
-The in-page install button appears when the browser fires `beforeinstallprompt`. iOS uses its Share menu rather than that event.
-
-## Deploy on Cloudflare Pages
-
-1. Connect this GitHub repository to Cloudflare Pages.
-2. Framework preset: **None**.
-3. Build command: leave empty.
-4. Build output directory: `/` (repository root).
-5. Deploy.
-6. Test the HTTPS site on a phone and install it from the browser.
-
-## Pre-launch checklist
-
-- [ ] Add and verify the official WhatsApp number in `site-config.js`.
-- [ ] Add a real business email and phone number when available.
-- [ ] Confirm permission to display client project details and images.
-- [ ] Replace illustrative artwork with approved client photographs/screenshots.
-- [ ] Test every navigation and external link.
-- [ ] Test the enquiry form on Android and desktop.
-- [ ] Test Add to Home Screen on Android and iPhone.
-- [ ] Check page speed, accessibility and mobile layout.
-- [ ] Add a privacy notice before collecting or storing enquiries server-side.
-
-## Important
-
-This first release is a static, installable agency website. It does not yet include user accounts, a server-side CRM, payment processing, or a backend database for applications and Business Hub management. Those should be added as separate, tested phases rather than simulated in the browser.
+## Launch checklist
+- [ ] Create D1 and apply the migration.
+- [ ] Bind D1 as `DB` in Pages Functions.
+- [ ] Confirm Shadow Strategy frontend URL and set `shadowStrategyUrl`.
+- [ ] Add official business contact details to `site-config.js`.
+- [ ] Replace stock visuals with approved project photographs/screenshots.
+- [ ] Test enquiry submission and confirm rows appear in D1.
+- [ ] Test mobile layout, PWA installation and offline reload.

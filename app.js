@@ -13,6 +13,19 @@
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
+  const strategyUrl = String(config.shadowStrategyUrl || "").trim();
+  document.querySelectorAll("[data-strategy-link]").forEach(link => {
+    if (strategyUrl && /^https:\/\//i.test(strategyUrl)) {
+      link.href = strategyUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    } else {
+      link.removeAttribute("href");
+      link.setAttribute("aria-disabled", "true");
+      link.title = "Shadow Strategy website URL will be added when confirmed.";
+    }
+  });
+
   function showToast(text) {
     toast.textContent = text;
     toast.classList.add("show");
@@ -66,24 +79,27 @@
     event.preventDefault();
     if (!form.reportValidity()) return;
     const data = Object.fromEntries(new FormData(form).entries());
-    const enquiry = buildEnquiry(data);
-    const number = String(config.whatsappNumber || "").replace(/\D/g, "");
-
-    if (number.length >= 10) {
-      const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(enquiry);
-      window.open(url, "_blank", "noopener,noreferrer");
-      message.textContent = "Your enquiry is ready in WhatsApp. Please press Send there to submit it.";
-      showToast("WhatsApp opened with your project enquiry.");
-      return;
-    }
-
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    submit.textContent = "Sending securely…";
+    message.textContent = "Sending your enquiry to Shadow Web…";
     try {
-      await navigator.clipboard.writeText(enquiry);
-      message.textContent = "Your enquiry has been copied. Shadow Web's WhatsApp number has not been configured yet; paste this message into your business chat.";
-      showToast("Enquiry copied. Add your WhatsApp number in site-config.js to enable direct sending.");
-    } catch {
-      message.textContent = "Please copy your details and contact Shadow Web directly. The business WhatsApp number needs to be configured.";
-      showToast("Contact details are not configured yet.");
+      const response = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "The enquiry service is not ready yet. Please try again shortly.");
+      form.reset();
+      message.textContent = "Your enquiry has been received. Shadow Web will contact you using the details you provided.";
+      showToast("Your project enquiry has been received.");
+    } catch (error) {
+      message.textContent = error.message || "We couldn't send your enquiry. Please try again.";
+      showToast("Enquiry not sent. Your details have not been submitted.");
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = 'Send project enquiry <span>↗</span>';
     }
   });
 
