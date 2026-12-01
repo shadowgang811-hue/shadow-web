@@ -20,3 +20,15 @@
 .hub-business-image img{width:100%;height:100%;object-fit:cover;display:block}
 .hub-business-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(7,7,14,.25))}
 @media(max-width:520px){.service-poster{height:190px}.service-card{padding-bottom:22px}}
+
+
+/* Branded launch poster shown when Shadow Web opens as an installed app. */
+.launch-screen{display:none;position:fixed;inset:0;z-index:9999;background:#080711;opacity:1;transition:opacity .45s ease;overflow:hidden}
+.launch-screen.is-visible{display:block}
+.launch-screen.is-leaving{opacity:0;pointer-events:none}
+.launch-poster{display:block;width:100%;height:100%;object-fit:cover}
+.launch-loading{position:absolute;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px}
+.launch-loading i{width:7px;height:7px;border-radius:50%;background:#c4b5fd;animation:launchPulse .9s ease-in-out infinite alternate}
+.launch-loading i:nth-child(2){animation-delay:.18s}.launch-loading i:nth-child(3){animation-delay:.36s}
+@keyframes launchPulse{from{opacity:.35;transform:translateY(0)}to{opacity:1;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.launch-screen{transition:none}.launch-loading i{animation:none}}
