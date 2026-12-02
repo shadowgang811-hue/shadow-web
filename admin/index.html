@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090812">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Workspace — Shadow Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Shadow Web"><span class="brand-mark">S</span><span>SHADOW <b>WEB</b><small>ADMIN WORKSPACE</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <a class="nav-item active" href="#dashboard"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#inquiries"><span>▤</span> Enquiries <i id="newBadge">0</i></a>
+      <div class="sidebar-bottom"><div class="secure-mark">✓</div><b>Private workspace</b><small>Authorised administrator only</small><span class="signed-in">shadowgang811@gmail.com</span><a href="/" class="back-link">← View public website</a></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div><span class="eyebrow">SHADOW WEB / MANAGEMENT</span><h1>Good to see you.</h1><p>Here’s what’s happening with your project enquiries.</p></div><div class="top-actions"><span class="live-status"><i></i> SECURE SESSION</span><button id="refreshBtn" class="refresh-btn" type="button" aria-label="Refresh enquiries">↻</button></div></header>
+      <section class="stats-grid" id="dashboard">
+        <article class="stat-card"><span class="stat-icon violet">▤</span><small>TOTAL ENQUIRIES</small><strong id="totalCount">—</strong><span>All submissions received</span></article>
+        <article class="stat-card"><span class="stat-icon cyan">✳</span><small>NEW ENQUIRIES</small><strong id="newCount">—</strong><span>Waiting for your response</span></article>
+        <article class="stat-card"><span class="stat-icon amber">◷</span><small>IN PROGRESS</small><strong id="progressCount">—</strong><span>Contacted or quoted</span></article>
+        <article class="stat-card"><span class="stat-icon green">↗</span><small>WON PROJECTS</small><strong id="wonCount">—</strong><span>Converted into work</span></article>
+      </section>
+      <section class="inquiries-panel" id="inquiries">
+        <div class="panel-heading"><div><span class="eyebrow">YOUR INBOX</span><h2>Project enquiries</h2><p>Review requests, follow up and keep every opportunity organised.</p></div><span class="result-count" id="resultCount">Loading…</span></div>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search name, business, phone or service…" autocomplete="off"></label><label class="filter-label"><span>STATUS</span><select id="statusFilter"><option value="all">All enquiries</option><option value="new">New</option><option value="contacted">Contacted</option><option value="quoted">Quoted</option><option value="won">Won</option><option value="closed">Closed</option></select></label></div>
+        <div class="table-wrap"><table><thead><tr><th>CLIENT / BUSINESS</th><th>SERVICE</th><th>RECEIVED</th><th>STATUS</th><th></th></tr></thead><tbody id="inquiryRows"><tr><td colspan="5" class="empty-cell">Loading enquiries…</td></tr></tbody></table></div>
+        <div class="mobile-list" id="mobileRows"></div>
+      </section>
+      <footer>SHADOW WEB · PRIVATE ADMIN WORKSPACE <span>Keep every opportunity moving.</span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <span class="eyebrow">ENQUIRY DETAILS</span><h2 id="detailTitle">Client enquiry</h2><p class="modal-subtitle" id="detailBusiness"></p>
+      <div class="detail-grid"><div><small>PHONE</small><a id="detailPhone" href="#"></a></div><div><small>EMAIL</small><a id="detailEmail" href="#"></a></div><div><small>SERVICE</small><b id="detailService"></b></div><div><small>RECEIVED</small><b id="detailDate"></b></div></div>
+      <div class="detail-block"><small>PROJECT DESCRIPTION</small><p id="detailDescription"></p></div>
+      <div class="detail-block"><label for="adminNotes">PRIVATE NOTES</label><textarea id="adminNotes" rows="4" maxlength="5000" placeholder="Add follow-up notes, budget, next steps…"></textarea></div>
+      <div class="modal-actions"><label>STATUS<select id="detailStatus"><option value="new">New</option><option value="contacted">Contacted</option><option value="quoted">Quoted</option><option value="won">Won</option><option value="closed">Closed</option></select></label><button id="saveChanges" class="save-btn" type="button">Save changes</button></div>
+      <div class="contact-actions"><a id="callClient" href="#">Call client</a><a id="whatsappClient" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+      <p class="modal-message" id="modalMessage" role="status"></p>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./admin.js" defer></script>
+</body>
+</html>
