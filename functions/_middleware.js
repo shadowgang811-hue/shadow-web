@@ -8,9 +8,9 @@ function decodePart(value) {
 
 async function validAccessToken(request, env) {
   const team = String(env.CF_ACCESS_TEAM_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
-  const audience = String(env.CF_ACCESS_AUD || "");
+  const audiences = String(env.CF_ACCESS_AUD || "").split(",").map(value => value.trim()).filter(Boolean);
   const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!team || !audience || !token) return false;
+  if (!team || !audiences.length || !token) return false;
 
   try {
     const parts = token.split(".");
@@ -21,7 +21,7 @@ async function validAccessToken(request, env) {
 
     const issuer = `https://${team}`;
     const now = Math.floor(Date.now() / 1000);
-    if (claims.iss !== issuer || !Array.isArray(claims.aud) || !claims.aud.includes(audience)) return false;
+    if (claims.iss !== issuer || !Array.isArray(claims.aud) || !audiences.some(audience => claims.aud.includes(audience))) return false;
     if (!claims.exp || claims.exp <= now || (claims.nbf && claims.nbf > now + 60)) return false;
     if (String(claims.email || "").toLowerCase() !== ADMIN_EMAIL) return false;
 
