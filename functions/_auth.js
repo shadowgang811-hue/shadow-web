@@ -5,7 +5,7 @@ const encoder = new TextEncoder();
 function toBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
 }
 
 function fromBase64Url(value) {
@@ -48,18 +48,17 @@ export async function hasValidSession(request, secret) {
   }
 }
 
+// Compare the configured secret directly without running an expensive password KDF
+// on every login request. The loop avoids an early-exit comparison.
 export async function passwordMatches(candidate, configuredPassword) {
   if (!candidate || !configuredPassword) return false;
-  const derive = async value => {
-    const material = await crypto.subtle.importKey("raw", encoder.encode(value), "PBKDF2", false, ["deriveBits"]);
-    return new Uint8Array(await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt: encoder.encode("shadow-web-admin-password-v1"), iterations: 210000, hash: "SHA-256" },
-      material, 256
-    ));
-  };
-  const [actual, expected] = await Promise.all([derive(candidate), derive(configuredPassword)]);
-  let difference = 0;
-  for (let i = 0; i < actual.length; i++) difference |= actual[i] ^ expected[i];
+  const actual = encoder.encode(candidate);
+  const expected = encoder.encode(configuredPassword);
+  const length = Math.max(actual.length, expected.length);
+  let difference = actual.length ^ expected.length;
+  for (let i = 0; i < length; i++) {
+    difference |= (actual[i] || 0) ^ (expected[i] || 0);
+  }
   return difference === 0;
 }
 
