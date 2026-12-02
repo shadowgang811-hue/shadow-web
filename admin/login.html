@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090812">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Login — Shadow Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./login.css">
+  <script src="./login.js" defer></script>
+</head>
+<body>
+  <main class="login-shell">
+    <a class="brand" href="/" aria-label="Shadow Web home"><span class="brand-mark">S</span><span>SHADOW <b>WEB</b><small>PRIVATE ADMINISTRATION</small></span></a>
+    <section class="login-card">
+      <span class="eyebrow">SECURE WORKSPACE</span>
+      <div class="lock-mark" aria-hidden="true">⌑</div>
+      <h1>Welcome back.</h1>
+      <p>Enter your administrator password to open your Shadow Web inbox.</p>
+      <form id="loginForm">
+        <label for="password">ADMINISTRATOR PASSWORD</label>
+        <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Enter your password"><button id="togglePassword" type="button" aria-label="Show password">Show</button></div>
+        <button id="loginButton" type="submit">Unlock workspace <span>→</span></button>
+        <p id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <footer>SHADOW WEB · PRIVATE ADMIN ACCESS</footer>
+  </main>
+</body>
+</html>
