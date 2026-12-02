@@ -5,11 +5,13 @@ export async function onRequestPost({ request, env }) {
     status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers }
   });
 
+  let stage = "configuration";
   try {
     if (!env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET) {
       return json({ error: "Admin login is not configured yet. Check the Production secrets." }, 503);
     }
 
+    stage = "read-password";
     let body;
     try {
       body = await request.json();
@@ -17,15 +19,20 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Enter your password." }, 400);
     }
 
+    stage = "verify-password";
     const password = String(body.password || "");
     if (password.length > 256 || !(await passwordMatches(password, env.ADMIN_PASSWORD))) {
       return json({ error: "Incorrect password." }, 401);
     }
 
+    stage = "create-session";
     const session = await createSession(env.ADMIN_SESSION_SECRET);
     return json({ ok: true }, 200, { "set-cookie": session.cookie });
   } catch (error) {
-    console.error("Shadow Web admin login exception:", error?.stack || error?.message || String(error));
-    return json({ error: "The login service encountered a server error. Check Cloudflare function logs." }, 500);
+    console.error("Shadow Web admin login exception at " + stage + ":", error?.stack || error?.message || String(error));
+    return json({
+      error: "The login service failed during " + stage + ".",
+      diagnostic: String(error?.name || "Error") + ": " + String(error?.message || "Unknown error").slice(0, 180)
+    }, 500);
   }
 }
