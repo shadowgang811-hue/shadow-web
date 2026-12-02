@@ -5,7 +5,7 @@ const encoder = new TextEncoder();
 function toBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function fromBase64Url(value) {
@@ -21,19 +21,19 @@ async function hmacKey(secret) {
 export async function createSession(secret) {
   const issuedAt = Math.floor(Date.now() / 1000);
   const nonce = toBase64Url(crypto.getRandomValues(new Uint8Array(18)));
-  const payload = `${issuedAt}.${nonce}`;
+  const payload = String(issuedAt) + "." + nonce;
   const signature = await crypto.subtle.sign("HMAC", await hmacKey(secret), encoder.encode(payload));
-  const token = `${payload}.${toBase64Url(new Uint8Array(signature))}`;
+  const token = payload + "." + toBase64Url(new Uint8Array(signature));
   return {
     token,
-    cookie: `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`
+    cookie: COOKIE_NAME + "=" + token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + SESSION_SECONDS
   };
 }
 
 export async function hasValidSession(request, secret) {
   if (!secret) return false;
   const cookieHeader = request.headers.get("Cookie") || "";
-  const cookie = cookieHeader.split(";").map(part => part.trim()).find(part => part.startsWith(`${COOKIE_NAME}=`));
+  const cookie = cookieHeader.split(";").map(part => part.trim()).find(part => part.startsWith(COOKIE_NAME + "="));
   if (!cookie) return false;
   const token = cookie.slice(COOKIE_NAME.length + 1);
   const parts = token.split(".");
@@ -42,24 +42,20 @@ export async function hasValidSession(request, secret) {
   const now = Math.floor(Date.now() / 1000);
   if (!Number.isSafeInteger(issuedAt) || issuedAt > now + 60 || now - issuedAt > SESSION_SECONDS) return false;
   try {
-    return await crypto.subtle.verify("HMAC", await hmacKey(secret), fromBase64Url(parts[2]), encoder.encode(`${parts[0]}.${parts[1]}`));
+    return await crypto.subtle.verify("HMAC", await hmacKey(secret), fromBase64Url(parts[2]), encoder.encode(parts[0] + "." + parts[1]));
   } catch {
     return false;
   }
 }
 
-// Compare the configured secret directly without running an expensive password KDF
-// on every login request. The loop avoids an early-exit comparison.
 export async function passwordMatches(candidate, configuredPassword) {
   if (!candidate || !configuredPassword) return false;
   const actual = encoder.encode(candidate);
   const expected = encoder.encode(configuredPassword);
   const length = Math.max(actual.length, expected.length);
   let difference = actual.length ^ expected.length;
-  for (let i = 0; i < length; i++) {
-    difference |= (actual[i] || 0) ^ (expected[i] || 0);
-  }
+  for (let i = 0; i < length; i++) difference |= (actual[i] || 0) ^ (expected[i] || 0);
   return difference === 0;
 }
 
-export const expiredCookie = `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+export const expiredCookie = COOKIE_NAME + "=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0";
