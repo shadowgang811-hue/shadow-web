@@ -28,24 +28,24 @@ Set `shadowStrategyUrl` in `site-config.js` to the real public HTTPS frontend UR
 ## Project enquiries and admin panel
 The public form sends JSON to `POST /api/inquiries`. The Pages Function validates the submission and inserts it into D1. The private admin workspace is available at `/admin/` and provides enquiry search, status filters, client contact links, private notes and status updates.
 
-### Admin security setup (required before use)
-The admin routes fail closed unless Cloudflare Access is configured and its JWT is verified server-side. The middleware checks the JWT signature against Cloudflare's published signing keys, validates issuer, audience and expiry, and allows only `shadowgang811@gmail.com`. Do not remove this check or rely on a hidden URL.
+### Admin password setup (required before use)
+The admin workspace uses one administrator password. Password verification and session signing happen in Pages Functions; the password is never stored in browser JavaScript or committed to GitHub. Admin API routes require a signed, HTTP-only, secure, SameSite=Strict session cookie. Sessions expire after eight hours. The public website and enquiry form remain public.
 
-1. In Cloudflare Zero Trust, create an Access application for the Shadow Web production hostname and the `/admin*` path. Add an Allow policy with the single email `shadowgang811@gmail.com`.
-2. Create a second Access application for the same hostname and `/api/admin*` path, with the same single-email Allow policy. The admin page and its data API must both be protected.
-3. In the Access application settings, note the application's **AUD tag**.
-4. In the Shadow Web Pages project, add these environment variables for Production (and Preview if you intend to test there): `CF_ACCESS_TEAM_DOMAIN` = your team domain, e.g. `your-team.cloudflareaccess.com` (hostname only); `CF_ACCESS_AUD` = the Access AUD tag(s). If the `/admin*` and `/api/admin*` applications have different AUD tags, enter both separated by a comma.
-5. Ensure the D1 database is bound as `DB` and apply `migrations/0001_inquiries.sql`.
-6. Deploy the Pages project, then test in a private/incognito browser: the public website and enquiry form remain public; `/admin/` prompts for Access login; only `shadowgang811@gmail.com` is admitted; other emails are denied; enquiries can be loaded and updated.
+1. In Cloudflare Dashboard, open **Workers & Pages → Shadow Web → Settings → Variables and Secrets**.
+2. Under the **Production** environment, add an encrypted secret named `ADMIN_PASSWORD`. Choose a long, unique password or passphrase that you do not use anywhere else.
+3. Add a second encrypted secret named `ADMIN_SESSION_SECRET`. Use a cryptographically random value of at least 32 bytes. Keep it private; you do not need to remember it.
+4. If you test Preview deployments, add both secrets to the **Preview** environment too.
+5. Deploy the latest commit. Visit `/admin/login.html`, enter the password, and confirm that the dashboard loads.
+6. Test in a private browser window: the public homepage should remain public, but the admin API must return 401 until a valid password session exists.
 
-If a custom domain or another production hostname is added later, create matching Access protection for both `/admin*` and `/api/admin*` on that hostname too. The server-side JWT check still denies admin/API requests on unconfigured preview hostnames.
+Never put either secret in source code, HTML, JavaScript, GitHub, or a public message. If the password is exposed, replace the `ADMIN_PASSWORD` secret in Cloudflare and redeploy. Cloudflare documents encrypted Pages Function secrets under Settings → Variables and Secrets.
 
 ### Cloudflare setup
 1. Create a Cloudflare D1 database, e.g. `shadow-web-db`.
 2. Apply `migrations/0001_inquiries.sql`.
 3. In Cloudflare Pages → Shadow Web project → Settings → Functions → D1 database bindings, bind the database as **DB**.
 4. Deploy. Until the D1 binding is active, the form returns an explicit error and never pretends the enquiry was received.
-5. Build the admin panel next with authentication and server-side authorization. A hidden URL is not access control.
+5. The admin panel uses the password-based server-side authentication described above.
 
 ## PWA / Add to Home Screen
 Serve over HTTPS. Android Chrome supports Install/Add to Home Screen; iPhone Safari uses Share → Add to Home Screen. The in-page install button appears when the browser provides `beforeinstallprompt`. The service worker caches the app shell for repeat visits.
