@@ -17,7 +17,8 @@ async function loadEnquiries() {
   const params = new URLSearchParams({status:$("statusFilter").value, q:$("searchInput").value.trim()});
   try {
     const response = await fetch(`/api/admin/inquiries?${params}`, {headers:{Accept:"application/json"},cache:"no-store"});
-    if (response.status === 401 || response.status === 403) throw new Error("Access not authorised. Sign in with the approved administrator email.");
+    if (response.status === 401) { window.location.replace("/admin/login.html"); return; }
+    if (response.status === 403) throw new Error("This request is not allowed.");
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load enquiries.");
     enquiries = data.inquiries || [];
@@ -109,6 +110,7 @@ async function saveDetails() {
       body:JSON.stringify({status:$("detailStatus").value,admin_notes:$("adminNotes").value})
     });
     const data = await response.json();
+    if (response.status === 401) { window.location.replace("/admin/login.html"); return; }
     if (!response.ok) throw new Error(data.error || "Could not save changes.");
     $("modalMessage").textContent = "Changes saved.";
     $("detailModal").hidden = true;
@@ -136,3 +138,10 @@ $("closeModal").addEventListener("click",()=>$("detailModal").hidden=true);
 $("detailModal").addEventListener("click",event=>{if(event.target === $("detailModal")) $("detailModal").hidden=true;});
 $("saveChanges").addEventListener("click",saveDetails);
 loadEnquiries();
+
+const logoutButton = $("logoutBtn");
+if (logoutButton) logoutButton.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+  try { await fetch("/api/admin/logout", { method: "POST", cache: "no-store" }); }
+  finally { window.location.replace("/admin/login.html"); }
+});
